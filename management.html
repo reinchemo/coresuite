@@ -10157,6 +10157,14 @@ async function openNewTemplateModal() {
                     return;
                 }
 
+                // The shared CoreSuite demo account must never enter the legacy
+                // management dashboard, which uses the retired user_roles schema.
+                // Route it directly to the dedicated read-only workspace.
+                if (session.user.id === '8b22bfe4-6725-4370-b350-caf4f1a97a9c') {
+                    window.location.replace('management-demo.html');
+                    return;
+                }
+
                 CURRENT_USER = session.user.email || session.user.id;
 
                 const { data: ur } = await supabaseClient
