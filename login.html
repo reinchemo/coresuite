@@ -700,15 +700,22 @@
 
                 if (destination === "management") {
 
-                    const membership = await checkManagementAccess(user.id);
+                    // Route the public demo by its unique Auth identity before any
+                    // legacy or regular-workspace role lookup. The destination page
+                    // independently verifies the viewer membership and enforces read-only access.
+                    const isDemoUser = user.id === CORESUITE_DEMO_USER_ID ||
+                        String(user.email || "").toLowerCase() === "demo@coresuite.app";
 
-                    if (user.id === CORESUITE_DEMO_USER_ID && membership.role === "viewer") {
+                    if (isDemoUser) {
                         sessionStorage.setItem("coresuite_demo_mode", "true");
+                        sessionStorage.setItem("coresuite_company_id", "0bb88670-5727-4069-b580-4673d9fe8bfb");
+                        sessionStorage.setItem("coresuite_company_role", "viewer");
                         showSuccess("Read-only demo access verified. Opening management preview...");
                         window.location.replace("management-demo.html");
                         return;
                     }
 
+                    const membership = await checkManagementAccess(user.id);
                     showSuccess("Management access verified. Opening dashboard...");
                     window.location.replace("management.html");
 
@@ -722,13 +729,22 @@
 
                 if (destination === "portal") {
 
-                    await checkPersonalPortalAccess(user.id);
-                    if (user.id === CORESUITE_DEMO_USER_ID) {
+                    // The shared demo is not an employee/investor portal account.
+                    // Send it to the isolated sample portal before querying any
+                    // legacy personal_portal_accounts table.
+                    const isDemoUser = user.id === CORESUITE_DEMO_USER_ID ||
+                        String(user.email || "").toLowerCase() === "demo@coresuite.app";
+
+                    if (isDemoUser) {
                         sessionStorage.setItem("coresuite_demo_mode", "true");
+                        sessionStorage.setItem("coresuite_company_id", "0bb88670-5727-4069-b580-4673d9fe8bfb");
+                        sessionStorage.setItem("coresuite_company_role", "viewer");
                         showSuccess("Read-only personal portal demo verified. Opening preview...");
                         window.location.replace("portal/demo.html");
                         return;
                     }
+
+                    await checkPersonalPortalAccess(user.id);
                     if (employmentStatus) {
                         sessionStorage.setItem("coresuite_employment_status", employmentStatus);
                     } else {
