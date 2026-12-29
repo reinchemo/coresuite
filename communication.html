@@ -859,8 +859,8 @@ body{min-height:100vh!important}
     </div>
 
     <script>
-        const SUPABASE_URL = 'https://ujhasodlnduoozlmxdbv.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL';
+        const SUPABASE_URL = 'https://jsyiafgzxiybczruqzcc.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let allLogs = [];
@@ -1082,10 +1082,10 @@ body{min-height:100vh!important}
             };
             const results = await Promise.all(selectedChannels.map(async channel => {
                 try {
-                    const response = await fetch('https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/' + processors[channel], {
+                    const response = await fetch('https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/' + processors[channel], {
                         method: 'POST',
                         headers: {
-                            'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL',
+                            'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO',
                             'Content-Type': 'application/json'
                         },
                         body: '{}'
@@ -1194,10 +1194,10 @@ body{min-height:100vh!important}
             document.getElementById('bulkSmsModal').classList.remove('show');
 
             // 4. Trigger all relevant processors
-            const triggerProcessor = (func) => fetch(`https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/${func}`, {
+            const triggerProcessor = (func) => fetch(`https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/${func}`, {
                 method: 'POST',
                 headers: {
-                    'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL',
+                    'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO',
                     'Content-Type': 'application/json'
                 },
                 body: '{}'
@@ -1233,10 +1233,10 @@ body{min-height:100vh!important}
             await supabaseClient.from('notification_queue').insert(rows);
             alert(`✅ Re-queued ${rows.length} messages!`);
             document.getElementById('resendFailedModal').classList.remove('show');
-            fetch('https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/process-notification-queue', {
+            fetch('https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/process-notification-queue', {
                 method: 'POST',
                 headers: {
-                    'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL',
+                    'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO',
                     'Content-Type': 'application/json'
                 },
                 body: '{}'
@@ -1283,10 +1283,10 @@ body{min-height:100vh!important}
 
         async function triggerCron(functionName) {
             alert(`Triggering ${functionName}...`);
-            await fetch(`https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/${functionName}`, {
+            await fetch(`https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/${functionName}`, {
                 method: 'POST',
                 headers: {
-                    'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL',
+                    'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO',
                     'Content-Type': 'application/json'
                 },
                 body: '{}'
@@ -1382,10 +1382,10 @@ body{min-height:100vh!important}
             const el = document.getElementById('smsBalanceValue');
             el.innerText = 'Loading...';
             try {
-                const response = await fetch('https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/check-sms-balance', {
+                const response = await fetch('https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/check-sms-balance', {
                     method: 'POST',
                     headers: {
-                        'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL',
+                        'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO',
                         'Content-Type': 'application/json'
                     },
                     body: '{}'
