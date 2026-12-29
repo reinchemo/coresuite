@@ -39,7 +39,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --check christmas-greeting.js
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -77,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site/portal
-          cp index.html login.html finance.html admin.html communication.html funding.html personal-portal-accounts.html christmas-greeting.js _site/
+          cp index.html management.html login.html finance.html admin.html communication.html funding.html personal-portal-accounts.html _site/
           cp mpesa-parser.js router.js _site/
           cp portal/*.html portal/*.css _site/portal/
           touch _site/.nojekyll
