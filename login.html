@@ -317,7 +317,7 @@
             Business Management Portal
         </h2>
 
-        <p class="subtitle">ULTRANET LLC · SECURE ACCESS</p>
+        <p class="subtitle">CoreSuite · SECURE ACCESS</p>
 
         <div class="error" id="errorMsg" role="alert"></div>
         <div class="success" id="successMsg" role="status"></div>
@@ -703,9 +703,9 @@
 
                     await checkPersonalPortalAccess(user.id);
                     if (employmentStatus) {
-                        sessionStorage.setItem("starlink_employment_status", employmentStatus);
+                        sessionStorage.setItem("coresuite_employment_status", employmentStatus);
                     } else {
-                        sessionStorage.removeItem("starlink_employment_status");
+                        sessionStorage.removeItem("coresuite_employment_status");
                     }
 
                     showSuccess(employmentStatus === "inactive"
