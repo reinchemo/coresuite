@@ -1,4 +1,4 @@
-name: Deploy Ultranet to GitHub Pages
+name: Deploy CoreSuite to GitHub Pages
 # Deployment refresh requested after the employee username-login update.
 # Trigger a fresh Pages deployment after the finance task modal syntax fix.
 
@@ -15,6 +15,7 @@ on:
       - "portal/**"
       - "scripts/**"
       - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
