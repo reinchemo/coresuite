@@ -2056,6 +2056,45 @@
             `).join("");
         }
 
+        function setupReadOnlyDemoPortal() {
+            portalAccount = { staff_id: "demo", investor_id: "demo", funder_id: null };
+            currentUser = { email: "demo@coresuite.app" };
+            const banner = document.createElement("div");
+            banner.id = "coresuiteReadOnlyBanner";
+            banner.setAttribute("role", "status");
+            banner.textContent = "READ-ONLY DEMO · Explore the original personal portal layout. Changes are disabled.";
+            banner.style.cssText = "position:sticky;top:0;z-index:10000;padding:12px 18px;text-align:center;background:#123451;color:#d9f7ff;border:1px solid #45dfd0;font-weight:800;letter-spacing:.04em;font-size:12px";
+            document.body.prepend(banner);
+            document.querySelectorAll('[data-access="employee"],[data-access="investor"]').forEach(el => el.style.display = "flex");
+            if (byId("employeeNavLabel")) byId("employeeNavLabel").style.display = "block";
+            if (byId("employeeNavigation")) byId("employeeNavigation").style.display = "flex";
+            if (byId("investorNavLabel")) byId("investorNavLabel").style.display = "block";
+            if (byId("investorNavigation")) byId("investorNavigation").style.display = "flex";
+            if (byId("welcomeName")) byId("welcomeName").textContent = "Welcome to the Personal Portal";
+            if (byId("sidebarUserName")) byId("sidebarUserName").textContent = "CoreSuite Demo";
+            if (byId("sidebarUserType")) byId("sidebarUserType").textContent = "Read-only visitor";
+            if (byId("userAvatar")) byId("userAvatar").textContent = "C";
+            if (byId("classificationTags")) byId("classificationTags").innerHTML = '<span class="tag">EMPLOYEE PREVIEW</span><span class="tag">INVESTOR PREVIEW</span>';
+            document.querySelectorAll("#employeeArea,#investorArea").forEach(el => el.classList.remove("hidden"));
+            document.querySelectorAll("input,textarea,select").forEach(el => { el.disabled = true; el.setAttribute("aria-disabled","true"); });
+            document.querySelectorAll("button").forEach(el => {
+                if (!el.closest(".sidebar") && el.id !== "logoutBtn" && !el.matches("[data-demo-allow]")) {
+                    el.disabled = true; el.setAttribute("aria-disabled","true");
+                }
+            });
+            document.addEventListener("click", event => {
+                if (event.target.closest("a[data-page],#logoutBtn,.sidebar-toggle")) return;
+                const action = event.target.closest("button,a,input[type=submit]");
+                if (action && !action.matches("#logoutBtn")) { event.preventDefault(); event.stopImmediatePropagation(); }
+            }, true);
+            document.querySelectorAll("form").forEach(form => form.addEventListener("submit", e => { e.preventDefault(); e.stopImmediatePropagation(); }, true));
+            document.querySelectorAll("table tbody").forEach(tbody => {
+                const cols = tbody.closest("table")?.querySelectorAll("thead th").length || 1;
+                tbody.innerHTML = '<tr><td colspan="' + cols + '" style="text-align:center;padding:22px;opacity:.7">No demo records available</td></tr>';
+            });
+            document.querySelectorAll(".stat-value,.stat-number,.metric-value").forEach(el => { if (!el.textContent.trim() || el.textContent.trim()==="0") el.textContent="—"; });
+        }
+
         async function loadDashboard() {
             if (dashboardLoading) return;
 
@@ -2066,6 +2105,12 @@
             if (refreshButton) refreshButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
             try {
+                const session = (await supabaseClient.auth.getSession()).data.session;
+                if (!session) { window.location.href = "../login.html"; return; }
+                if (session.user.id === "8b22bfe4-6725-4370-b350-caf4f1a97a9c" || sessionStorage.getItem("coresuite_demo_mode") === "true") {
+                    setupReadOnlyDemoPortal();
+                    return;
+                }
                 const allowed = await verifyPortalAccess();
                 if (!allowed) return;
 
