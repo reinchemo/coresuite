@@ -394,7 +394,7 @@
 
         </form>
 
-        <a class="website-link" href="index.html" target="_blank" rel="noopener noreferrer" aria-label="Visit the public website">
+        <a class="website-link" href="index.html" aria-label="Visit the public website">
             <i class="fas fa-globe"></i>
             <span>Visit Public Website</span>
             <i class="fas fa-arrow-up-right-from-square website-link-arrow"></i>
@@ -512,27 +512,28 @@
 
         async function checkManagementAccess(userId) {
 
+            // CoreSuite access is granted through company membership.
+            // The shared demo account is a viewer and remains read-only
+            // because its database policies restrict write operations.
             const result = await supabaseClient
-                .from("user_roles")
-                .select("role_id")
+                .from("company_members")
+                .select("company_id, role")
                 .eq("user_id", userId)
                 .limit(1);
 
             if (result.error) {
                 console.error("Management permission error:", result.error);
-
-                throw new Error(
-                    "Unable to verify management permissions. Please try again."
-                );
+                throw new Error("Unable to verify workspace access. Please try again.");
             }
 
             if (!result.data || result.data.length === 0) {
-                throw new Error(
-                    "This account does not have management access. Please select Personal Portal if you are an employee or investor."
-                );
+                throw new Error("This account has no CoreSuite workspace access. Please contact the workspace administrator.");
             }
 
-            return true;
+            const membership = result.data[0];
+            sessionStorage.setItem("coresuite_company_id", membership.company_id);
+            sessionStorage.setItem("coresuite_company_role", membership.role);
+            return membership;
         }
 
 
@@ -689,7 +690,7 @@
 
                     showSuccess("Management access verified. Opening dashboard...");
 
-                    window.location.replace("index.html");
+                    window.location.replace("management.html");
 
                     return;
                 }
@@ -787,7 +788,7 @@
     </script>
 
 
-<script src="christmas-greeting.js?v=20261229-newyear" defer></script>
+
 </body>
 
 </html>
