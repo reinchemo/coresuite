@@ -2214,16 +2214,20 @@
         ========================================= */
 
         async function logout() {
+            const isDemoPortal = sessionStorage.getItem("coresuite_demo_mode") === "true" ||
+                (currentUser && currentUser.id === "8b22bfe4-6725-4370-b350-caf4f1a97a9c") ||
+                (currentUser && currentUser.email === "demo@coresuite.app");
 
-            const result = await supabaseClient.auth.signOut();
-
-            if (result.error) {
-                alert("Unable to sign out. Please try again.");
-                return;
+            if (!isDemoPortal) {
+                const result = await supabaseClient.auth.signOut();
+                if (result.error) {
+                    alert("Unable to sign out. Please try again.");
+                    return;
+                }
             }
 
             sessionStorage.removeItem("coresuite_demo_mode");
-            window.location.replace("../login.html");
+            window.location.replace("../index.html");
         }
 
         /* =========================================
@@ -2231,6 +2235,14 @@
         ========================================= */
 
         document.addEventListener("DOMContentLoaded", function() {
+            // A browser refresh of the public demo returns visitors to the product website.
+            const navigation = performance.getEntriesByType("navigation")[0];
+            const isDemoSession = sessionStorage.getItem("coresuite_demo_mode") === "true";
+            if (isDemoSession && navigation && navigation.type === "reload") {
+                sessionStorage.removeItem("coresuite_demo_mode");
+                window.location.replace("../index.html");
+                return;
+            }
             loadDashboard();
         });
     </script>
