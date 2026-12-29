@@ -15726,8 +15726,13 @@ async function queueNotification(eventType, channel, recipientContact, payload) 
                     document.body.prepend(banner);
                     document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true));
                     document.addEventListener('click',e=>{
-                        const action=e.target.closest('.edit-btn,.del-btn,.reverse-btn,.btn-danger,[data-action="save"],[data-action="delete"]');
-                        if(action){e.preventDefault();e.stopImmediatePropagation();}
+                        const action=e.target.closest('button,.edit-btn,.del-btn,.reverse-btn,.btn-danger,[data-action="save"],[data-action="delete"]');
+                        if(!action) return;
+                        const label=((action.innerText||'')+' '+(action.id||'')+' '+(action.getAttribute('onclick')||'')).toLowerCase();
+                        if(action.matches('.edit-btn,.del-btn,.reverse-btn,.btn-danger,[data-action="save"],[data-action="delete"]') ||
+                           /add|newtxn|save|delete|remove|edit|update|approve|reject|submit|create|post|send|transfer|record|payrollrun|markpaid|reverse|import|upload/.test(label)){
+                            e.preventDefault();e.stopImmediatePropagation();
+                        }
                     },true);
                     return;
                 }
