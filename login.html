@@ -649,9 +649,10 @@
                 let authEmail = loginIdentifier.toLowerCase();
                 let employmentStatus = null;
 
-                if (destination === "portal") {
-                    // Resolve employee usernames/emails to their internal Auth email.
-                    // Investor/funder emails fall back to direct email authentication.
+                if (destination === "portal" && loginIdentifier.toLowerCase() !== "demo@coresuite.app") {
+                    // Resolve regular employee usernames/emails through the portal lookup.
+                    // The shared demo account uses direct Auth email sign-in and never
+                    // calls legacy portal lookup functions or legacy account tables.
                     const lookup = await supabaseClient.functions.invoke("portal-login-lookup", {
                         body: { identifier: loginIdentifier }
                     });
