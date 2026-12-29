@@ -2065,11 +2065,20 @@
             banner.textContent = "READ-ONLY DEMO · Explore the original personal portal layout. Changes are disabled.";
             banner.style.cssText = "position:sticky;top:0;z-index:10000;padding:12px 18px;text-align:center;background:#123451;color:#d9f7ff;border:1px solid #45dfd0;font-weight:800;letter-spacing:.04em;font-size:12px";
             document.body.prepend(banner);
-            document.querySelectorAll('[data-access="employee"],[data-access="investor"]').forEach(el => el.style.display = "flex");
-            if (byId("employeeNavLabel")) byId("employeeNavLabel").style.display = "block";
-            if (byId("employeeNavigation")) byId("employeeNavigation").style.display = "flex";
-            if (byId("investorNavLabel")) byId("investorNavLabel").style.display = "block";
-            if (byId("investorNavigation")) byId("investorNavigation").style.display = "flex";
+            // Show the complete employee and investor navigation in the public preview.
+            document.querySelectorAll('[data-access="employee"],[data-access="investor"]').forEach(el => {
+                el.style.display = "flex";
+                el.style.visibility = "visible";
+                el.removeAttribute("hidden");
+                el.classList.remove("hidden");
+            });
+            ["employeeNavLabel","investorNavLabel"].forEach(id => {
+                const el=byId(id); if(el){el.style.display="block";el.style.visibility="visible";}
+            });
+            ["employeeNavigation","investorNavigation"].forEach(id => {
+                const el=byId(id);
+                if(el){el.style.display="flex";el.style.flexDirection="column";el.style.visibility="visible";el.classList.remove("hidden");}
+            });
             if (byId("welcomeName")) byId("welcomeName").textContent = "Welcome to the Personal Portal";
             if (byId("sidebarUserName")) byId("sidebarUserName").textContent = "CoreSuite Demo";
             if (byId("sidebarUserType")) byId("sidebarUserType").textContent = "Read-only visitor";
