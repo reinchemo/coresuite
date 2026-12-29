@@ -42,26 +42,33 @@ jobs:
           python3 - <<'PY'
           import re
           from pathlib import Path
-          for page in ["admin.html", "finance.html", "login.html", "management-demo.html", "portal/demo.html"]:
+          pages = ["admin.html", "finance.html", "login.html", "management-demo.html", "portal/demo.html"]
+          for page in pages:
               html = Path(page).read_text(encoding="utf-8")
               scripts = re.findall(r"<script([^>]*)>(.*?)</script>", html, re.I | re.S)
               inline = 0
+              safe_page = page.replace("/", "-").replace(".html", "")
               for attrs, source in scripts:
                   if "src=" in attrs.lower() or not source.strip():
                       continue
-                  path = Path(f"/tmp/{page.replace('.html','')}-inline-{inline}.js")
+                  path = Path(f"/tmp/{safe_page}-inline-{inline}.js")
                   path.write_text(source, encoding="utf-8")
                   inline += 1
               assert inline, f"No inline scripts found in {page}"
               assert 'name="viewport"' in html, f"Missing responsive viewport in {page}"
-              assert "@media (max-width: 640px)" in html or "@media(max-width:760px)" in html, f"Missing mobile layout rules in {page}"
-              if page in ["management-demo.html", "portal/demo.html"]:\n              assert "READ-ONLY DEMO" in html, f"Missing read-only demo notice in {page}"\n              for forbidden in [".insert(", ".update(", ".upsert(", ".delete("]:\n                  assert forbidden not in html, f"Write operation {forbidden} found in demo page {page}"\n          if page == "admin.html":
+              if page in ["admin.html", "finance.html"]:
+                  assert "@media (max-width: 640px)" in html or "@media(max-width:760px)" in html, f"Missing mobile layout rules in {page}"
+              if page in ["management-demo.html", "portal/demo.html"]:
+                  assert "READ-ONLY DEMO" in html, f"Missing read-only demo notice in {page}"
+                  for forbidden in [".insert(", ".update(", ".upsert(", ".delete("]:
+                      assert forbidden not in html, f"Write operation {forbidden} found in demo page {page}"
+              if page == "admin.html":
                   assert 'id="view-add"' in html and 'id="addAdminSave"' in html, f"Add Administrator form incomplete in {page}"
               if page == "finance.html":
                   assert 'id="salaryDeductionRuleForm"' in html and 'id="salaryDeductionsBody"' in html, "Salary deduction controls missing"
                   assert "overflow-y:auto!important" in html, "Mobile full-page scrolling rules missing"
           PY
-          for script in /tmp/admin-inline-*.js /tmp/finance-inline-*.js /tmp/login-inline-*.js /tmp/management-demo-inline-*.js /tmp/demo-inline-*.js; do node --check "$script"; done
+          for script in /tmp/admin-inline-*.js /tmp/finance-inline-*.js /tmp/login-inline-*.js /tmp/management-demo-inline-*.js /tmp/portal-demo-inline-*.js; do node --check "$script"; done
 
       - name: Install browser test dependencies
         run: |
