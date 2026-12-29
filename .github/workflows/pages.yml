@@ -1,0 +1,101 @@
+name: Deploy Ultranet to GitHub Pages
+# Deployment refresh requested after the employee username-login update.
+# Trigger a fresh Pages deployment after the finance task modal syntax fix.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "*.html"
+      - "*.js"
+      - "*.jpg"
+      - "*.png"
+      - "*.svg"
+      - "*.ico"
+      - "portal/**"
+      - "scripts/**"
+      - "supabase/functions/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate inline JavaScript and mobile layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check christmas-greeting.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for page in ["admin.html", "finance.html"]:
+              html = Path(page).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script([^>]*)>(.*?)</script>", html, re.I | re.S)
+              inline = 0
+              for attrs, source in scripts:
+                  if "src=" in attrs.lower() or not source.strip():
+                      continue
+                  path = Path(f"/tmp/{page.replace('.html','')}-inline-{inline}.js")
+                  path.write_text(source, encoding="utf-8")
+                  inline += 1
+              assert inline, f"No inline scripts found in {page}"
+              assert 'name="viewport"' in html, f"Missing responsive viewport in {page}"
+              assert "@media (max-width: 640px)" in html or "@media(max-width:760px)" in html, f"Missing mobile layout rules in {page}"
+              if page == "admin.html":
+                  assert 'id="view-add"' in html and 'id="addAdminSave"' in html, f"Add Administrator form incomplete in {page}"
+              if page == "finance.html":
+                  assert 'id="salaryDeductionRuleForm"' in html and 'id="salaryDeductionsBody"' in html, "Salary deduction controls missing"
+                  assert "overflow-y:auto!important" in html, "Mobile full-page scrolling rules missing"
+          PY
+          for script in /tmp/admin-inline-*.js /tmp/finance-inline-*.js; do node --check "$script"; done
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Test administrator page on desktop and mobile
+        run: node scripts/admin-smoke-test.cjs
+
+      - name: Prepare complete static site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site/portal
+          cp index.html login.html finance.html admin.html communication.html funding.html personal-portal-accounts.html christmas-greeting.js _site/
+          cp mpesa-parser.js router.js _site/
+          cp portal/*.html portal/*.css _site/portal/
+          touch _site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

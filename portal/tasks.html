@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks | Business Management Portal</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+         :root {
+            --bg: #080f1d;
+            --panel: #111c2e;
+            --panel2: #16243a;
+            --line: #263750;
+            --text: #edf4ff;
+            --muted: #91a3bd;
+            --cyan: #22d3ee;
+            --green: #22c55e;
+            --red: #ef4444;
+            --orange: #f59e0b;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        
+        .layout {
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px 22px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .header h1 {
+            font-size: 25px;
+            margin: 0 0 7px;
+        }
+        
+        .header p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 13px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background: var(--cyan);
+            color: #06121e;
+        }
+        
+        .btn-secondary {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        
+        .stat {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 18px;
+        }
+        
+        .stat small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+        
+        .stat strong {
+            display: block;
+            font-size: 25px;
+            margin-top: 9px;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        
+        .toolbar input,
+        .toolbar select {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 9px;
+            min-width: 190px;
+            outline: none;
+        }
+        
+        .toolbar input {
+            flex: 1;
+        }
+        
+        .task-list {
+            display: grid;
+            gap: 13px;
+        }
+        
+        .task {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 19px;
+        }
+        
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        
+        .task h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+        }
+        
+        .task-description {
+            color: #b6c5da;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+        
+        .meta {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin: 14px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        
+        .tag {
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: var(--panel2);
+            font-size: 11px;
+            text-transform: capitalize;
+        }
+        
+        .priority-high {
+            color: #fca5a5;
+            background: #451b29;
+        }
+        
+        .priority-medium {
+            color: #fcd34d;
+            background: #423116;
+        }
+        
+        .priority-low {
+            color: #86efac;
+            background: #123a2a;
+        }
+        
+        .status-pending {
+            color: #fcd34d;
+        }
+        
+        .status-progress {
+            color: #7dd3fc;
+        }
+        
+        .status-completed {
+            color: #86efac;
+        }
+        
+        .status-overdue {
+            color: #fca5a5;
+        }
+        
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+        
+        .progress {
+            height: 7px;
+            background: #263750;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .progress div {
+            height: 100%;
+            background: var(--cyan);
+            border-radius: 20px;
+        }
+        
+        .details {
+            border-top: 1px solid var(--line);
+            margin-top: 15px;
+            padding-top: 13px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        
+        .details strong {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        
+        .details p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        
+        .task-controls {
+            border-top: 1px solid var(--line);
+            margin-top: 18px;
+            padding-top: 16px;
+        }
+        
+        .task-controls h4 {
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+        
+        .task-controls button {
+            background: var(--cyan);
+            color: #06121e;
+            margin: 4px 5px 4px 0;
+        }
+        
+        .task-controls button.secondary {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+        
+        .task-controls button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+        
+        .progress-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+        
+        .progress-control input {
+            flex: 1;
+            min-width: 140px;
+            accent-color: var(--cyan);
+        }
+        
+        .comment-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .comment-box input {
+            flex: 1;
+            min-width: 0;
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 11px;
+        }
+        
+        .comment-history {
+            margin-top: 14px;
+        }
+        
+        .comment-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+        
+        .comment-item strong {
+            color: var(--cyan);
+        }
+        
+        .empty,
+        .message {
+            padding: 35px;
+            text-align: center;
+            background: var(--panel);
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            color: var(--muted);
+        }
+        
+        .message.error {
+            color: #fca5a5;
+        }
+        
+        .loading {
+            padding: 35px;
+            text-align: center;
+            color: var(--muted);
+        }
+        
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 30px;
+        }
+
+        .pool-section {
+            margin-top: 26px;
+        }
+        .pool-section h2 {
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+        .pool-card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 17px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .pool-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 7px 0 0;
+            line-height: 1.5;
+        }
+        .pool-list {
+            display: grid;
+            gap: 10px;
+        }
+        .pool-empty {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 14px 0;
+        }
+        
+
+        .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+        .stat{background:linear-gradient(145deg,#10233e,#0d1a2e);border-color:#24466d}
+        .toolbar input,.toolbar select{min-height:46px}
+        .task-list{gap:18px}
+        .location-group{border:1px solid #168fc2;border-radius:17px;padding:13px;background:linear-gradient(160deg,#071d38,#081223);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+        .location-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 2px 12px;margin-bottom:12px;border-bottom:1px solid #164768}
+        .location-heading h2{margin:0;font-size:18px}.location-heading small{display:block;color:var(--muted);margin-top:5px}
+        .location-count{color:#b7f3ff;border:1px solid #087eb4;background:#073b66;border-radius:22px;padding:7px 12px;font-size:12px;white-space:nowrap}
+        .location-tasks{display:grid;gap:10px}
+        .task{padding:15px;background:linear-gradient(145deg,#14243c,#0d1a2d);border-color:#263f61;box-shadow:0 7px 18px rgba(0,0,0,.15)}
+        .task.urgent-task{border-left:5px solid #ef4444}
+        .task-title-row{display:flex;align-items:flex-start;gap:10px}
+        .task-number{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#16477c;font-weight:800}
+        .network-tags,.evidence-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+        .network-chip{border:1px solid #15536b;background:#083b50;color:#a5f3fc;border-radius:20px;padding:4px 8px;font-size:10px}
+        .team-line{color:#b7c9e1;font-size:12px;margin-top:8px}
+        .install-checklist{margin-top:13px;padding:13px;border:1px solid #15536b;border-radius:12px;background:#03162a}
+        .install-checklist h4{margin:0 0 10px;font-size:12px;color:#a5f3fc}
+        .check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+        .check-item{display:flex;align-items:center;gap:8px;color:#dbeafe;font-size:12px}
+        .check-item input{accent-color:#06b6d4;width:17px;height:17px}
+        .evidence-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+        .evidence-row input[type=file]{max-width:100%;color:var(--muted);font-size:11px}
+        .evidence-links a{color:#67e8f9;font-size:12px}
+        @media(max-width:750px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.location-group{padding:10px}.task{padding:12px}.check-grid{grid-template-columns:1fr}}
+        @media(max-width:430px){.header h1{font-size:21px}.actions{width:100%}.actions button{flex:1}.toolbar input,.toolbar select{width:100%;min-width:100%}.meta{gap:7px;font-size:11px}}
+
+        @media(max-width:750px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .details {
+                grid-template-columns: 1fr;
+            }
+            .layout {
+                padding: 20px 13px;
+            }
+        }
+        
+        @media(max-width:400px) {
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .stat {
+                padding: 13px;
+            }
+            .stat strong {
+                font-size: 21px;
+            }
+            .comment-box {
+                flex-direction: column;
+            }
+            .comment-box button {
+                width: 100%;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="portal-ui.css?v=20261222-2">
+    <link rel="stylesheet" href="networking-workspace-theme.css?v=20261209">
+
+        <script src="../session-timeout.js?v=20261222-1" defer></script>
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <header class="header">
+            <div>
+                <h1><i class="fa-solid fa-list-check"></i> My Tasks</h1>
+                <p id="welcome">Your assigned work and progress</p>
+            </div>
+
+            <div class="actions">
+                <button class="btn-secondary" id="refreshButton">
+                <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+
+                <button class="btn-primary" id="dashboardButton">
+                <i class="fa-solid fa-house"></i> Dashboard
+            </button>
+            </div>
+        </header>
+
+        <section class="stats">
+            <div class="stat">
+                <small>Total Tasks</small>
+                <strong id="total">0</strong>
+            </div>
+
+            <div class="stat">
+                <small>Urgent</small><strong id="urgent">0</strong>
+            </div>
+            <div class="stat">
+                <small>Pending</small>
+                <strong id="pending">0</strong>
+            </div>
+
+            <div class="stat">
+                <small>In Progress</small>
+                <strong id="inProgress">0</strong>
+            </div>
+
+            <div class="stat">
+                <small>Awaiting Review</small>
+                <strong id="underReview">0</strong>
+            </div>
+
+            <div class="stat">
+                <small>Overdue</small>
+                <strong id="overdue">0</strong>
+            </div>
+
+            <div class="stat">
+                <small>Completed</small>
+                <strong id="completed">0</strong>
+                <small style="display:block;margin-top:8px">My completion rate</small>
+                <strong id="completionRate">0%</strong>
+            </div>
+        </section>
+
+        <section class="toolbar">
+            <input id="search" type="search" placeholder="Search ticket, client, service or location...">
+            <select id="viewFilter" aria-label="Task grouping"><option value="location">Grouped by Location (FIFO)</option><option value="all">All Tasks</option><option value="urgent">Urgent First</option></select>
+
+            <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="assigned">Assigned</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="in_progress">In Progress</option>
+            <option value="awaiting_review">Awaiting Review</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="on_hold">On Hold</option>
+            <option value="completed">Completed</option>
+        </select>
+
+            <select id="priorityFilter">
+            <option value="">All priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+        </select>
+        </section>
+
+        <div id="message" class="loading">
+            <i class="fa-solid fa-spinner fa-spin"></i> Loading your tasks...
+        </div>
+
+        <section id="taskList" class="task-list"></section>
+
+        <section class="pool-section" id="claimableSection" hidden>
+            <h2><i class="fa-solid fa-hand"></i> Available Tasks</h2>
+            <div id="claimableList" class="pool-list"></div>
+        </section>
+
+        <div class="footer">
+            Business Management Portal · PERSONAL EMPLOYEE PORTAL
+        </div>
+
+    </div>
+
+    <script>
+        "use strict";
+
+        /* =========================================
+           SUPABASE CONFIGURATION
+        ========================================= */
+
+        const SUPABASE_URL =
+            "https://ujhasodlnduoozlmxdbv.supabase.co";
+
+        const SUPABASE_ANON_KEY =
+            "sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL";
+
+        const db = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY
+        );
+
+        let currentTasks = [];
+        let staffId = null;
+        let loadingTasks = false;
+        const CHECKLIST_ITEMS = [{key:"site_survey",label:"Site survey & signal check"},{key:"cable_routing",label:"Cable routing & termination"},{key:"router_setup",label:"ONT / router configuration"},{key:"pppoe_wifi",label:"PPPoE & WiFi setup"},{key:"connectivity_test",label:"Connectivity & speed test"},{key:"customer_handover",label:"Customer handover"}];
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        /* =========================================
+           SAFE DISPLAY HELPERS
+        ========================================= */
+
+        function escapeHTML(value) {
+            return String(value === null || value === undefined ? "" : value)
+                .replace(/[&<>"']/g, function(char) {
+                    const replacements = {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#039;"
+                    };
+
+                    return replacements[char];
+                });
+        }
+
+        function normalise(value) {
+            return String(value || "")
+                .trim()
+                .toLowerCase()
+                .replace(/_/g, " ");
+        }
+
+        function formatDate(value) {
+            if (!value) return "Not specified";
+
+            const date = new Date(value);
+
+            if (isNaN(date.getTime())) {
+                return "Not specified";
+            }
+
+            return date.toLocaleDateString("en-KE", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        setInterval(() => {
+            document.querySelectorAll('[data-scheduled-date]').forEach(node => {
+                const value=node.getAttribute('data-scheduled-date');
+                if(value) node.textContent='Scheduled Work Date: '+formatScheduledWorkDate(value);
+            });
+        }, 60000);
+
+        function formatScheduledWorkDate(value) {
+            if (!value) return "Not scheduled";
+            const date=String(value).slice(0,10), parsed=new Date(date+"T00:00:00Z");
+            if(isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return "Not scheduled";
+            const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+            const p={};parts.forEach(x=>p[x.type]=x.value);
+            const today=p.year+"-"+p.month+"-"+p.day;
+            const diff=Math.round((parsed.getTime()-new Date(today+"T00:00:00Z").getTime())/86400000);
+            const d=parsed.getUTCDate(),suffix=d%100>=11&&d%100<=13?"th":d%10===1?"st":d%10===2?"nd":d%10===3?"rd":"th";
+            const exact=d+suffix+" "+new Intl.DateTimeFormat("en-GB",{month:"long",timeZone:"UTC"}).format(parsed)+" "+parsed.getUTCFullYear();
+            if(diff===0)return "Today – "+exact;
+            if(diff===1)return "Tomorrow – "+exact;
+            if(diff>=2&&diff<=6)return new Intl.DateTimeFormat("en-GB",{weekday:"long",timeZone:"UTC"}).format(parsed)+" – "+exact;
+            if(diff>=7&&diff<=13)return "Next Week – "+exact;
+            return exact;
+        }
+
+        function taskLocation(task){return String(task.customer_location||task.location||"").trim()||"Location not specified";}
+        function receivedAt(task){const n=new Date(task.created_at||task.start_date||0).getTime();return Number.isFinite(n)?n:0;}
+        function isUrgent(task){return ["urgent","critical","high"].includes(normalise(task.priority));}
+        function networkTags(task){const t=[task.title,task.description,task.instructions,task.expected_result].join(" ").toLowerCase();return [...new Set([["pppoe","PPPoE"],["gpon","GPON / Fibre"],["fibre","Fibre"],["router","Router"],["wifi","WiFi"],["wi-fi","WiFi"],["cable","Cabling"],["signal","Signal testing"],["installation","Installation"]].filter(x=>t.includes(x[0])).map(x=>x[1]))];}
+        function isNetworkingTask(task){return networkTags(task).length>0;}
+        function isOverdue(task) {
+            if (!task.deadline) return false;
+
+            const deadline = new Date(task.deadline + "T23:59:59");
+
+            return deadline < new Date() &&
+                normalise(task.status) !== "completed";
+        }
+
+        function showMessage(message, isError) {
+            el("message").className = isError ?
+                "message error" :
+                "message";
+
+            el("message").textContent = message;
+            el("message").style.display = "block";
+        }
+
+        /* =========================================
+           VERIFY EMPLOYEE ACCOUNT
+        ========================================= */
+
+        /* =========================================
+           TASK EDGE FUNCTION CONNECTION
+        ========================================= */
+
+        async function taskAction(payload) {
+
+            const sessionResult = await db.auth.getSession();
+
+            if (
+                sessionResult.error ||
+                !sessionResult.data.session
+            ) {
+                window.location.href = "../login.html";
+                return null;
+            }
+
+            const result = await db.functions.invoke(
+                "personal-portal-tasks", {
+                    body: payload
+                }
+            );
+
+            if (result.error) {
+                console.error("Task function error:", result.error);
+
+                let message = "Task action failed.";
+
+                if (result.data && result.data.error) {
+                    message = result.data.error;
+                } else if (result.error.message) {
+                    message = result.error.message;
+                }
+
+                throw new Error(message);
+            }
+
+            if (!result.data || !result.data.success) {
+                throw new Error(
+                    result.data && result.data.error ?
+                    result.data.error :
+                    "Unable to complete the task action."
+                );
+            }
+
+            return result.data;
+        }
+
+        /* =========================================
+           LOAD TASKS
+        ========================================= */
+
+        async function loadTasks() {
+
+            if (loadingTasks) return;
+            loadingTasks = true;
+            showMessage("Loading your assigned tasks...");
+
+            try {
+                const result = await taskAction({ action: "list_tasks" });
+                currentTasks = Array.isArray(result.tasks) ? result.tasks : [];
+
+                // Load optional open-pool work without interrupting the existing
+                // employee task list if this account has no pool assignments.
+                await loadClaimableTasks();
+
+                el("message").style.display = "none";
+                el("welcome").textContent =
+                    "You currently have " + currentTasks.length + " assigned task(s).";
+
+                updateStatistics();
+                renderTasks();
+
+            } catch (error) {
+                console.error("Task loading error:", error);
+                showMessage(
+                    error.message ||
+                    "Unable to load your tasks. Please contact management.",
+                    true
+                );
+            } finally {
+                loadingTasks = false;
+            }
+        }
+
+        async function assignmentWorkflowAction(payload) {
+            const sessionResult = await db.auth.getSession();
+            if (sessionResult.error || !sessionResult.data.session) {
+                window.location.href = "../login.html";
+                return null;
+            }
+            const result = await db.functions.invoke("task-assignment-workflows", {
+                body: payload
+            });
+            if (result.error) {
+                const message = result.data && result.data.error
+                    ? result.data.error
+                    : result.error.message || "Task assignment action failed.";
+                throw new Error(message);
+            }
+            if (!result.data || !result.data.success) {
+                throw new Error(result.data && result.data.error
+                    ? result.data.error
+                    : "Unable to complete task assignment action.");
+            }
+            return result.data;
+        }
+
+        async function loadClaimableTasks() {
+            const section = el("claimableSection");
+            const list = el("claimableList");
+            try {
+                const result = await assignmentWorkflowAction({
+                    action: "list_my_assignments"
+                });
+                const tasks = Array.isArray(result.claimable_tasks)
+                    ? result.claimable_tasks
+                    : [];
+                section.hidden = tasks.length === 0;
+                list.innerHTML = tasks.map(task => `
+                    <article class="pool-card">
+                        <div>
+                            <strong>${escapeHTML(task.title || "Untitled task")}</strong>
+                            <p>${escapeHTML(task.description || "No description provided.")}</p>
+                            <p>
+                                ${escapeHTML(task.priority || "Normal")} priority
+                                · Due: ${escapeHTML(formatDate(task.deadline))}
+                                · Scheduled: ${escapeHTML(formatScheduledWorkDate(task.scheduled_work_date))}
+                                · ${escapeHTML(normalise(task.assignment_mode))}
+                            </p>
+                        </div>
+                        <button class="btn-primary" data-claim-task="${escapeHTML(task.id)}">
+                            <i class="fa-solid fa-hand"></i> Claim Task
+                        </button>
+                    </article>
+                `).join("");
+                list.querySelectorAll("[data-claim-task]").forEach(button => {
+                    button.addEventListener("click", async () => {
+                        const taskId = button.dataset.claimTask;
+                        button.disabled = true;
+                        try {
+                            await assignmentWorkflowAction({
+                                action: "claim_task",
+                                task_id: taskId
+                            });
+                            alert("Task claimed. It is now available in your assigned work.");
+                            await loadTasks();
+                        } catch (error) {
+                            alert(error.message || "Unable to claim this task.");
+                            button.disabled = false;
+                        }
+                    });
+                });
+            } catch (error) {
+                // The standard assigned-task workflow remains available even
+                // if this employee account is not enabled for pool claiming.
+                console.warn("Available task pool is unavailable:", error);
+                section.hidden = true;
+            }
+        }
+
+        /* =========================================
+           TASK STATISTICS
+        ========================================= */
+
+        function updateStatistics() {
+
+            function countStatus(status) {
+                return currentTasks.filter(function(task) {
+                    return normalise(task.status) === status;
+                }).length;
+            }
+
+            el("urgent").textContent = currentTasks.filter(isUrgent).length;
+            el("total").textContent = currentTasks.length;
+
+            el("pending").textContent =
+                countStatus("assigned") +
+                countStatus("pending");
+
+            el("inProgress").textContent =
+                countStatus("accepted") +
+                countStatus("in progress");
+
+            el("underReview").textContent =
+                countStatus("awaiting review");
+
+            el("overdue").textContent =
+                currentTasks.filter(isOverdue).length;
+
+            el("completed").textContent =
+                countStatus("completed");
+            const completedCount = countStatus("completed");
+            const completionRate = currentTasks.length
+                ? Math.round((completedCount / currentTasks.length) * 100)
+                : 0;
+            const rateNode = el("completionRate");
+            if (rateNode) rateNode.textContent = completionRate + "%";
+        }
+
+        /* =========================================
+           ACCEPT TASK
+        ========================================= */
+
+        async function acceptTask(taskId) {
+
+            try {
+
+                await taskAction({
+                    action: "update_progress",
+                    task_id: taskId,
+                    progress_pct: 0,
+                    status: "accepted"
+                });
+
+                alert("Task accepted successfully.");
+
+                await loadTasks();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        /* =========================================
+           START OR RESUME TASK
+        ========================================= */
+
+        async function startTask(taskId) {
+
+            const task = currentTasks.find(function(item) {
+                return String(item.id) === String(taskId);
+            });
+
+            if (!task) {
+                alert("Task could not be found.");
+                return;
+            }
+
+            try {
+
+                await taskAction({
+                    action: "update_progress",
+                    task_id: taskId,
+                    progress_pct: Number(task.progress_pct || 0),
+                    status: "in_progress"
+                });
+
+                alert("Task moved to In Progress.");
+
+                await loadTasks();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        /* =========================================
+           SAVE TASK PROGRESS
+        ========================================= */
+
+        async function saveTaskProgress(taskId) {
+
+            const slider = document.getElementById(
+                "progress-" + taskId
+            );
+
+            if (!slider) return;
+
+            const progress = Number(slider.value);
+
+            try {
+
+                await taskAction({
+                    action: "update_progress",
+                    task_id: taskId,
+                    progress_pct: progress
+                });
+
+                alert("Task progress updated.");
+
+                await loadTasks();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        /* =========================================
+           SUBMIT TASK FOR REVIEW
+        ========================================= */
+
+        async function requestTaskReview(taskId) {
+
+            const confirmed = confirm(
+                "Submit this task for management review?"
+            );
+
+            if (!confirmed) return;
+
+            try {
+
+                await taskAction({
+                    action: "update_progress",
+                    task_id: taskId,
+                    progress_pct: 100,
+                    status: "awaiting_review"
+                });
+
+                alert(
+                    "Task submitted successfully for management review."
+                );
+
+                await loadTasks();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        /* =========================================
+           ADD TASK COMMENT
+        ========================================= */
+
+        async function addTaskComment(taskId) {
+
+            const input = document.getElementById(
+                "comment-" + taskId
+            );
+
+            if (!input) return;
+
+            const comment = input.value.trim();
+
+            if (!comment) {
+                alert("Enter a comment first.");
+                return;
+            }
+
+            try {
+
+                await taskAction({
+                    action: "add_comment",
+                    task_id: taskId,
+                    comment: comment
+                });
+
+                input.value = "";
+
+                await loadTaskComments(taskId);
+
+                alert("Comment added successfully.");
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function uploadTaskEvidence(taskId){
+            const input=el("evidence-"+taskId),file=input?.files?.[0];
+            if(!file){alert("Choose an installation photo first.");return;}
+            if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10*1024*1024){alert("Upload a JPG, PNG or WebP image up to 10 MB.");return;}
+            try{const auth=await db.auth.getUser();if(auth.error||!auth.data.user)throw new Error("Session expired. Sign in again.");
+                const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80),path=auth.data.user.id+"/"+taskId+"/"+Date.now()+"_"+safe;
+                const uploaded=await db.storage.from("task-evidence").upload(path,file,{contentType:file.type,upsert:false});if(uploaded.error)throw uploaded.error;
+                await taskAction({action:"add_evidence",task_id:taskId,file_path:path});input.value="";await loadTaskComments(taskId);alert("Installation photo uploaded.");
+            }catch(error){alert(error.message||"Photo upload failed.");}
+        }
+
+        /* =========================================
+           LOAD TASK COMMENTS
+        ========================================= */
+
+        async function loadTaskComments(taskId) {
+
+            const container = document.getElementById(
+                "comments-" + taskId
+            );
+
+            if (!container) return;
+
+            try {
+
+                const result = await taskAction({
+                    action: "list_comments",
+                    task_id: taskId
+                });
+
+                const comments = result.comments || [];
+                const saved=comments.filter(c=>c.kind==="installation_checklist").slice(-1)[0];
+                const checklistWrap=document.querySelector('[data-checklist="'+CSS.escape(String(taskId))+'"]');
+                if(saved&&checklistWrap){try{const state=JSON.parse(saved.body||"[]");checklistWrap.querySelectorAll("[data-check-key]").forEach(box=>box.checked=!!state.find(x=>x.key===box.dataset.checkKey)?.done);}catch(_){}}
+                const evidenceWrap=el("evidence-links-"+taskId);
+                if(evidenceWrap){const evidence=comments.filter(c=>c.kind==="task_evidence");const links=await Promise.all(evidence.map(async item=>{const signed=await db.storage.from("task-evidence").createSignedUrl(item.body,3600);return signed.data?.signedUrl?'<a target="_blank" rel="noopener" href="'+escapeHTML(signed.data.signedUrl)+'"><i class="fa-solid fa-image"></i> '+escapeHTML(formatDate(item.created_at))+' photo</a>':"";}));evidenceWrap.innerHTML=links.filter(Boolean).join("");}
+                const visible=comments.filter(c=>!["installation_checklist","task_evidence"].includes(c.kind));
+                if (!visible.length) {
+                    container.innerHTML =
+                        '<p class="task-description">No updates yet.</p>';
+
+                    return;
+                }
+
+                container.innerHTML = visible.map(function(comment) {
+
+                    const created = comment.created_at ?
+                        new Date(comment.created_at).toLocaleString("en-KE") :
+                        "";
+
+                    return `
+                <div class="comment-item">
+                    <strong>${escapeHTML(comment.author)}</strong>
+                    <span> · ${escapeHTML(created)}</span>
+                    <div>${escapeHTML(comment.body)}</div>
+                </div>
+            `;
+
+                }).join("");
+
+            } catch (error) {
+
+                console.error("Task comments:", error);
+
+                container.textContent =
+                    "Unable to load task updates.";
+            }
+        }
+
+        /* =========================================
+           RENDER TASKS
+        ========================================= */
+
+        function renderTasks() {
+
+            const search = el("search").value.trim().toLowerCase();
+
+            const selectedStatus = normalise(
+                el("statusFilter").value
+            );
+
+            const selectedPriority = normalise(
+                el("priorityFilter").value
+            );
+
+            const filtered = currentTasks.filter(function(task) {
+
+                const searchable = [
+                    task.title,
+                    task.description,
+                    task.instructions,
+                    task.expected_result,
+                    task.notes,
+                    task.ticket_reference,
+                    task.customer_name,
+                    task.customer_location,
+                    task.customer_complaint,
+                    task.service_status
+                ].join(" ").toLowerCase();
+
+                return (
+                    (!search || searchable.includes(search)) &&
+                    (!selectedStatus ||
+                        normalise(task.status) === selectedStatus) &&
+                    (!selectedPriority ||
+                        normalise(task.priority) === selectedPriority)
+                );
+            });
+
+            const view = el("viewFilter").value;
+            filtered.sort((a,b) => {
+                if(view==="urgent" && isUrgent(a)!==isUrgent(b)) return isUrgent(a)?-1:1;
+                if(view==="location"){const loc=taskLocation(a).localeCompare(taskLocation(b));if(loc)return loc;}
+                return receivedAt(a)-receivedAt(b); // FIFO within each location
+            });
+
+            if (!filtered.length) {
+
+                el("taskList").innerHTML = "";
+
+                showMessage(
+                    currentTasks.length ?
+                    "No tasks match your search or filters." :
+                    "You currently have no assigned tasks."
+                );
+
+                return;
+            }
+
+            el("message").style.display = "none";
+
+            el("taskList").innerHTML = filtered.map(function(task,index) {
+
+                const taskId = String(task.id);
+                const taskStatus = normalise(task.status);
+                const priority = normalise(task.priority);
+
+                const progress = Math.min(
+                    100,
+                    Math.max(0, Number(task.progress_pct || 0))
+                );
+
+                const overdue = isOverdue(task);
+
+                let statusClass = "status-pending";
+
+                if (taskStatus === "completed") {
+                    statusClass = "status-completed";
+                } else if (taskStatus === "in progress") {
+                    statusClass = "status-progress";
+                } else if (overdue) {
+                    statusClass = "status-overdue";
+                }
+
+                let priorityClass = "";
+
+                if (
+                    priority === "high" ||
+                    priority === "medium" ||
+                    priority === "low"
+                ) {
+                    priorityClass = "priority-" + priority;
+                }
+
+                let controls = "";
+
+                if (taskStatus === "assigned" || taskStatus === "pending") {
+
+                    controls = `
+                <button data-action="accept" data-id="${escapeHTML(taskId)}">
+                    <i class="fa-solid fa-check"></i>
+                    Accept Task
+                </button>
+            `;
+
+                } else if (taskStatus === "accepted") {
+
+                    controls = `
+                <button data-action="start" data-id="${escapeHTML(taskId)}">
+                    <i class="fa-solid fa-play"></i>
+                    Start Task
+                </button>
+
+                <div class="progress-control">
+                    <label>Progress: ${progress}%</label>
+
+                    <input
+                        type="range"
+                        min="0"
+                        max="99"
+                        value="${progress}"
+                        id="progress-${escapeHTML(taskId)}"
+                    >
+
+                    <button
+                        class="secondary"
+                        data-action="save"
+                        data-id="${escapeHTML(taskId)}"
+                    >
+                        Save Progress
+                    </button>
+                </div>
+            `;
+
+                } else if (taskStatus === "in progress") {
+
+                    controls = `
+                <div class="progress-control">
+                    <label>Progress: ${progress}%</label>
+
+                    <input
+                        type="range"
+                        min="0"
+                        max="99"
+                        value="${progress}"
+                        id="progress-${escapeHTML(taskId)}"
+                    >
+
+                    <button
+                        class="secondary"
+                        data-action="save"
+                        data-id="${escapeHTML(taskId)}"
+                    >
+                        Save Progress
+                    </button>
+                </div>
+
+                <button data-action="review" data-id="${escapeHTML(taskId)}">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Submit for Review
+                </button>
+            `;
+
+                } else if (
+                    taskStatus === "rejected" ||
+                    taskStatus === "on hold"
+                ) {
+
+                    controls = `
+                <button data-action="resume" data-id="${escapeHTML(taskId)}">
+                    <i class="fa-solid fa-play"></i>
+                    Resume Task
+                </button>
+            `;
+
+                } else if (taskStatus === "awaiting review") {
+
+                    controls = `
+                <p class="task-description">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    Submitted. Waiting for management review.
+                </p>
+            `;
+
+                } else if (taskStatus === "approved") {
+
+                    controls = `
+                <p class="task-description">
+                    Your task has been approved and is awaiting completion.
+                </p>
+            `;
+
+                } else if (taskStatus === "completed") {
+
+                    controls = `
+                <p class="task-description">
+                    <i class="fa-solid fa-circle-check"></i>
+                    This task has been completed.
+                </p>
+            `;
+
+                }
+
+                const assignedDate = task.start_date ?
+                    formatDate(task.start_date) :
+                    task.created_at ?
+                    formatDate(task.created_at) :
+                    "Not specified";
+
+                const locName=taskLocation(task);
+                const prevLoc=index?taskLocation(filtered[index-1]):"";
+                const openGroup=view==="location" && locName!==prevLoc;
+                const closeGroup=view==="location" && (index===filtered.length-1 || taskLocation(filtered[index+1])!==locName);
+                const team=Array.isArray(task.assigned_technicians)?task.assigned_technicians:[];
+                const tags=networkTags(task);
+                const checklist=isNetworkingTask(task)?`
+                <section class="install-checklist" data-checklist="${escapeHTML(taskId)}"><h4><i class="fa-solid fa-list-check"></i> INSTALLATION CHECKLIST</h4><div class="check-grid">${CHECKLIST_ITEMS.map(item=>`<label class="check-item"><input type="checkbox" data-check-task="${escapeHTML(taskId)}" data-check-key="${item.key}"><span>${item.label}</span></label>`).join("")}</div></section>`:"";
+                return `
+        ${openGroup? `<section class="location-group"><div class="location-heading"><div><h2><i class="fa-solid fa-location-dot"></i> ${escapeHTML(locName)}</h2><small>Same location · FIFO — oldest received first</small></div><span class="location-count">${filtered.filter(t=>taskLocation(t)===locName).length} tasks · ${filtered.filter(t=>taskLocation(t)===locName&&isUrgent(t)).length} urgent</span></div><div class="location-tasks">`:""}
+        <article class="task ${isUrgent(task)?"urgent-task":""}">
+
+            <div class="task-top">
+
+                <div>
+                    <div class="task-title-row"><span class="task-number">${index+1}</span><div><h3>${escapeHTML(task.title)}</h3>${tags.length?`<div class="network-tags">${tags.map(tag=>`<span class="network-chip">${escapeHTML(tag)}</span>`).join("")}</div>`:""}</div></div>
+                    ${team.length?`<div class="team-line"><i class="fa-solid fa-users"></i> Team: ${escapeHTML(team.join(", "))}</div>`:""}
+
+                    <div class="task-description">
+                        ${escapeHTML(
+                            task.description ||
+                            "No description provided."
+                        )}
+                    </div>
+                </div>
+
+                <span class="tag ${priorityClass}">
+                    ${escapeHTML(task.priority || "Unspecified")}
+                    priority
+                </span>
+
+            </div>
+
+            <div class="meta">
+
+                <span>
+                    <i class="fa-regular fa-calendar"></i>
+                    Assigned: ${escapeHTML(assignedDate)}
+                </span>
+
+                <span>
+                    <i class="fa-regular fa-clock"></i>
+                    Deadline: ${escapeHTML(formatDate(task.deadline))}
+                </span>
+                <span data-scheduled-date="${escapeHTML(task.scheduled_work_date || '')}">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    Scheduled Work Date: ${escapeHTML(formatScheduledWorkDate(task.scheduled_work_date))}
+                </span>
+
+                <span class="tag ${statusClass}">
+                    ${escapeHTML(overdue ? "Overdue" : task.status)}
+                </span>
+
+            </div>
+
+            <div class="progress-row">
+                <span>Task progress</span>
+                <strong>${progress}%</strong>
+            </div>
+
+            <div class="progress">
+                <div style="width:${progress}%"></div>
+            </div>
+
+            ${task.ticket_reference ? `
+            <div class="details" style="border:1px solid rgba(69,223,208,.25);border-radius:12px;padding:14px;margin:12px 0;background:rgba(69,223,208,.045);">
+                <div style="grid-column:1/-1"><strong>CUSTOMER SERVICE TICKET · ${escapeHTML(task.ticket_reference)}</strong></div>
+                <div><strong>CUSTOMER</strong><p>${escapeHTML(task.customer_name || '—')}</p></div>
+                <div><strong>PRIMARY CONTACT</strong><p>${escapeHTML(task.customer_phone || '—')}</p></div>
+                <div><strong>ALTERNATIVE CONTACT</strong><p>${escapeHTML(task.customer_alternative_phone || '—')}</p></div>
+                <div><strong>ACCOUNT ID</strong><p>${escapeHTML(task.customer_account_id || '—')}</p></div>
+                <div style="grid-column:1/-1"><strong>SERVICE LOCATION</strong><p>${escapeHTML(task.customer_location || '—')}</p></div>
+                <div style="grid-column:1/-1"><strong>SCHEDULED WORK DATE</strong><p data-scheduled-date="${escapeHTML(task.scheduled_work_date || '')}" style="color:#45dfd0;font-weight:700;">${escapeHTML(formatScheduledWorkDate(task.scheduled_work_date))}</p></div>
+                <div style="grid-column:1/-1"><strong>COMPLAINT</strong><p>${escapeHTML(task.customer_complaint || task.description || '—')}</p></div>
+                <div><strong>SERVICE STATUS</strong><p>${escapeHTML((task.service_status || 'not_started').replaceAll('_',' '))}</p></div>
+            </div>
+            ` : ''}
+            <div class="details">
+
+                <div>
+                    <strong>INSTRUCTIONS</strong>
+                    <p>${escapeHTML(
+                        task.instructions ||
+                        "No additional instructions."
+                    )}</p>
+                </div>
+
+                <div>
+                    <strong>EXPECTED RESULT</strong>
+                    <p>${escapeHTML(
+                        task.expected_result ||
+                        "Not specified."
+                    )}</p>
+                </div>
+
+                <div>
+                    <strong>ADDITIONAL NOTES</strong>
+                    <p>${escapeHTML(
+                        task.notes ||
+                        "No additional notes."
+                    )}</p>
+                </div>
+
+                <div>
+                    <strong>TASK REFERENCE</strong>
+                    <p>${escapeHTML(taskId)}</p>
+                </div>
+
+            </div>
+
+            ${checklist}
+            <div class="task-controls">
+
+                <h4>
+                    <i class="fa-solid fa-sliders"></i>
+                    Task Actions
+                </h4>
+
+                ${controls}
+
+                <div class="evidence-row"><input type="file" accept="image/jpeg,image/png,image/webp" id="evidence-${escapeHTML(taskId)}" aria-label="Upload installation photo"><button class="secondary" data-action="evidence" data-id="${escapeHTML(taskId)}"><i class="fa-solid fa-camera"></i> Upload Photo</button></div>
+                <div class="evidence-links" id="evidence-links-${escapeHTML(taskId)}"></div>
+                <div class="comment-box">
+
+                    <input
+                        id="comment-${escapeHTML(taskId)}"
+                        maxlength="3000"
+                        placeholder="Add a task update or comment..."
+                    >
+
+                    <button
+                        data-action="comment"
+                        data-id="${escapeHTML(taskId)}"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Send
+                    </button>
+
+                </div>
+
+                <div
+                    class="comment-history"
+                    id="comments-${escapeHTML(taskId)}"
+                >
+                    <p class="task-description">
+                        Loading task updates...
+                    </p>
+                </div>
+
+            </div>
+
+        </article>
+        ${closeGroup?"</div></section>":""}
+        `;
+
+            }).join("");
+
+            /* Attach task action events */
+
+            el("taskList")
+                .querySelectorAll("[data-action]")
+                .forEach(function(button) {
+
+                    button.addEventListener("click", async function() {
+
+                        const action = button.dataset.action;
+                        const taskId = button.dataset.id;
+
+                        button.disabled = true;
+
+                        try {
+
+                            if (action === "accept") {
+                                await acceptTask(taskId);
+                            }
+
+                            if (action === "start") {
+                                await startTask(taskId);
+                            }
+
+                            if (action === "save") {
+                                await saveTaskProgress(taskId);
+                            }
+
+                            if (action === "review") {
+                                await requestTaskReview(taskId);
+                            }
+
+                            if (action === "comment") {
+                                await addTaskComment(taskId);
+                            }
+                            if (action === "evidence") {
+                                await uploadTaskEvidence(taskId);
+                            }
+
+                            if (action === "resume") {
+                                await startTask(taskId);
+                            }
+
+                        } finally {
+                            button.disabled = false;
+                        }
+
+                    });
+
+                });
+
+            el("taskList").querySelectorAll("[data-check-task]").forEach(input=>input.addEventListener("change",async()=>{
+                const id=input.dataset.checkTask,wrap=el("taskList").querySelector('[data-checklist="'+CSS.escape(id)+'"]');
+                const items=Array.from(wrap.querySelectorAll("[data-check-key]")).map(box=>({key:box.dataset.checkKey,done:box.checked}));
+                input.disabled=true;try{await taskAction({action:"update_checklist",task_id:id,items});}catch(error){input.checked=!input.checked;alert(error.message||"Checklist could not be saved.");}finally{input.disabled=false;}
+            }));
+
+            /* Load comments for displayed tasks */
+
+            filtered.forEach(function(task) {
+                loadTaskComments(task.id);
+            });
+        }
+
+        /* =========================================
+           FILTER EVENTS
+        ========================================= */
+
+        el("search").addEventListener("input", function() {
+            renderTasks();
+        });
+
+        el("statusFilter").addEventListener("change", function() {
+            renderTasks();
+        });
+
+        el("priorityFilter").addEventListener("change", function() {
+            renderTasks();
+        });
+        el("viewFilter").addEventListener("change",renderTasks);
+
+        /* =========================================
+           NAVIGATION
+        ========================================= */
+
+        function goDashboard() {
+
+            if (
+                window.parent &&
+                window.parent !== window &&
+                typeof window.parent.openPortalPage === "function"
+            ) {
+                window.parent.openPortalPage("dashboard");
+            } else {
+                window.location.href = "dashboard.html";
+            }
+        }
+
+        el("dashboardButton").addEventListener("click", goDashboard);
+
+        el("refreshButton").addEventListener("click", function() {
+            loadTasks();
+        });
+
+        /* =========================================
+           INITIALISE PAGE
+        ========================================= */
+
+        loadTasks();
+    </script>
+
+<script src="../christmas-greeting.js?v=20261222-13" defer></script>
+</body>
+
+</html>
