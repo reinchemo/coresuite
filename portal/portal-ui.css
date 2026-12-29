@@ -1,4 +1,4 @@
-/* STARLINK Personal Portal — shared interface polish
+/* CoreSuite Personal Portal — shared interface polish
    This stylesheet only improves presentation; it does not change data access or business rules. */
 :root {
   color-scheme: dark;
@@ -65,7 +65,7 @@ img, svg { max-width: 100%; }
 }
 
 
-/* Shared layout refinements for the small STARLINK team. */
+/* Shared layout refinements for the small CoreSuite team. */
 :root {
   --portal-radius: 16px;
   --portal-border: rgba(148, 174, 215, .16);
@@ -250,7 +250,7 @@ table td {
 }
 
 
-/* Responsive finishing pass — STARLINK employee and investor portal */
+/* Responsive finishing pass — CoreSuite employee and investor portal */
 .main .content {
   width: min(100%, 1660px);
   margin-inline: auto;
