@@ -745,6 +745,16 @@
         }
 
 
+        // Pre-fill the public shared demo credentials when visitors choose Explore Demo.
+        // The demo account is intentionally public and its database role is read-only.
+        if (new URLSearchParams(window.location.search).get("demo") === "1") {
+            emailInput.value = "demo@coresuite.app";
+            passwordInput.value = "Explore-CoreSuite-2026!";
+            const managementChoice = document.querySelector('input[name="loginDestination"][value="management"]');
+            if (managementChoice) managementChoice.checked = true;
+            showSuccess("Demo account details are ready. Select Sign In to enter the sample workspace.");
+        }
+
         // ==========================================
         // FORM SUBMISSION
         // ==========================================
