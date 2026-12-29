@@ -5559,6 +5559,7 @@ async function openSecurePdf(investorId) {
         // INVESTOR MODAL — writes to `investors` table
         // ==================================================
         function openInvestorModal(investorId = null) {
+            if (window.CORESUITE_READ_ONLY_DEMO) return;
             editingInvestorId = investorId;
             const title = document.getElementById('investorModalTitle');
             const errEl = document.getElementById('invError');
@@ -5604,6 +5605,7 @@ async function openSecurePdf(investorId) {
         }
 
         async function saveInvestor() {
+            if (window.CORESUITE_READ_ONLY_DEMO) return;
              // 🔥 GUARD CLAUSE
             if (!can('create', 'Capitalization Table') && !can('edit', 'Capitalization Table')) {
                 return alert('Access Denied: You do not have permission to modify investors.');
@@ -5699,6 +5701,7 @@ async function openSecurePdf(investorId) {
         }
 
         async function deleteInvestor(investorId) {
+            if (window.CORESUITE_READ_ONLY_DEMO) return;
             const inv = investors.find(i => i.id === investorId);
             if (!inv) return;
             if (!confirm(`Delete investor "${inv.name}"?`)) return;
@@ -10180,6 +10183,13 @@ async function openNewTemplateModal() {
                     dividends = [];
                     investorTxns = [];
                     if (typeof renderAll === 'function') renderAll(false);
+                    // The public equity preview is strictly read-only: hide all investor
+                    // mutation controls and retain only the ability to inspect sample records.
+                    document.querySelectorAll('.edit-btn,.del-btn,.row-actions,#addInvestorBtn,#addInvestorBtn2').forEach(el => {
+                        el.style.display = 'none';
+                        el.disabled = true;
+                        el.setAttribute('aria-disabled', 'true');
+                    });
                     const banner = document.createElement('div');
                     banner.textContent = 'READ-ONLY DEMO · Original Equity & Management interface · No records or changes';
                     banner.style.cssText = 'position:sticky;top:0;z-index:100000;padding:11px 16px;text-align:center;background:#123451;color:#d9f7ff;border:1px solid #45dfd0;font-weight:800;letter-spacing:.04em;font-size:12px';
