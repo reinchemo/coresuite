@@ -878,12 +878,20 @@ body{min-height:100vh!important}
         // 1. LOAD & RENDER LOGS
         // ==================================================
         async function loadLogs() {
-            const {
-                data,
-                error
-            } = await supabaseClient.from('notification_logs').select('*').order('created_at', {
-                ascending: false
-            });
+            if (sessionStorage.getItem('coresuite_demo_mode') === 'true' ||
+                new URLSearchParams(window.location.search).get('demo') === '1') {
+                allLogs = [
+                    {channel:'sms',message_preview:'Welcome to Northstar Ventures. Your service request has been received.',recipient_contact:'+254 700 111 222',created_at:'2026-12-18T09:20:00Z',status:'sent'},
+                    {channel:'sms',message_preview:'Your December payslip is now available in the personal portal.',recipient_contact:'+254 711 222 333',created_at:'2026-12-17T14:05:00Z',status:'sent'},
+                    {channel:'sms',message_preview:'Reminder: your scheduled consultation is tomorrow at 10:00 AM.',recipient_contact:'+254 722 333 444',created_at:'2026-12-16T08:15:00Z',status:'failed'},
+                    {channel:'email',message_preview:'Monthly account statement — December 2026',recipient_contact:'accounts@example.demo',created_at:'2026-12-18T10:10:00Z',status:'sent'},
+                    {channel:'email',message_preview:'Project milestone confirmation and next steps',recipient_contact:'client@example.demo',created_at:'2026-12-15T12:40:00Z',status:'sent'},
+                    {channel:'whatsapp',message_preview:'Hello! Your support ticket CS-2048 has been assigned to our team.',recipient_contact:'+254 733 444 555',created_at:'2026-12-14T07:30:00Z',status:'sent'}
+                ];
+                renderTable('sms');
+                return;
+            }
+            const { data, error } = await supabaseClient.from('notification_logs').select('*').order('created_at', { ascending: false });
             if (!error && data) {
                 allLogs = data;
                 renderTable('sms');
@@ -1412,8 +1420,27 @@ body{min-height:100vh!important}
         // INIT
         // ==================================================
         document.addEventListener('DOMContentLoaded', () => {
-            loadLogs();
-            refreshSmsBalance();
+            const demo = sessionStorage.getItem('coresuite_demo_mode') === 'true' ||
+                new URLSearchParams(window.location.search).get('demo') === '1';
+            if (demo) {
+                const banner=document.createElement('div');
+                banner.textContent='READ-ONLY DEMO · Sample communications · No real messages are sent';
+                banner.style.cssText='position:sticky;top:0;z-index:100000;padding:11px 16px;text-align:center;background:#123451;color:#d9f7ff;border:1px solid #45dfd0;font-weight:800;letter-spacing:.04em;font-size:12px';
+                document.body.prepend(banner);
+                document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true));
+                document.addEventListener('click',e=>{
+                    const action=e.target.closest('button');
+                    if(action && /send|save|delete|remove|create|update|submit|test|broadcast/i.test((action.innerText||'')+' '+(action.id||''))){
+                        e.preventDefault();e.stopImmediatePropagation();
+                    }
+                },true);
+                loadLogs();
+                const balance=document.getElementById('smsBalance');
+                if(balance) balance.textContent='Demo balance';
+            } else {
+                loadLogs();
+                refreshSmsBalance();
+            }
         });
     </script>
 <script src="christmas-greeting.js?v=20261222-9" defer></script>
