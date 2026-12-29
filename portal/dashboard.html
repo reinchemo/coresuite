@@ -1550,6 +1550,34 @@
                 return;
             }
 
+            const isDemoPortal = sessionStorage.getItem("coresuite_demo_mode") === "true" ||
+                (currentUser && currentUser.id === "8b22bfe4-6725-4370-b350-caf4f1a97a9c") ||
+                (currentUser && currentUser.email === "demo@coresuite.app");
+            if (isDemoPortal) {
+                portalAccount = { staff_id: "demo", investor_id: "demo", funder_id: null, account_status: "active" };
+                currentUser = currentUser || { email: "demo@coresuite.app" };
+                clearError();
+                closeSidebar();
+                setActiveNavigation(page);
+                const dashboardView = byId("dashboardView");
+                const frame = byId("moduleFrame");
+                if (page === "dashboard") {
+                    frame.hidden = true;
+                    frame.src = "about:blank";
+                    dashboardView.classList.remove("hidden");
+                    byId("pageHeadingTitle").textContent = "Personal Dashboard";
+                    byId("pageHeadingSubtitle").textContent = "Welcome, Demo User";
+                    return;
+                }
+                dashboardView.classList.add("hidden");
+                frame.hidden = false;
+                byId("pageHeadingTitle").textContent = portalPages[page];
+                byId("pageHeadingSubtitle").textContent = "Read-only demo preview · Fictional sample information";
+                const target = page === "funding" ? "investments.html#short-term-funding" : page === "earnings" ? "earnings.html?demo=1" : page + ".html?demo=1";
+                frame.src = target;
+                return;
+            }
+
             if (!currentUser || !portalAccount || portalAccount.account_status !== "active") {
                 showError("Your session is not authorised. Please sign in again.");
                 return;
@@ -2057,7 +2085,7 @@
         }
 
         function setupReadOnlyDemoPortal() {
-            portalAccount = { staff_id: "demo", investor_id: "demo", funder_id: null };
+            portalAccount = { staff_id: "demo", investor_id: "demo", funder_id: null, account_status: "active" };
             currentUser = { email: "demo@coresuite.app" };
             const banner = document.createElement("div");
             banner.id = "coresuiteReadOnlyBanner";
@@ -2079,10 +2107,10 @@
                 const el=byId(id);
                 if(el){el.style.display="flex";el.style.flexDirection="column";el.style.visibility="visible";el.classList.remove("hidden");}
             });
-            if (byId("welcomeName")) byId("welcomeName").textContent = "Welcome to the Personal Portal";
-            if (byId("sidebarUserName")) byId("sidebarUserName").textContent = "CoreSuite Demo";
+            if (byId("welcomeName")) byId("welcomeName").textContent = "Welcome, Demo User";
+            if (byId("sidebarUserName")) byId("sidebarUserName").textContent = "Demo User";
             if (byId("sidebarUserType")) byId("sidebarUserType").textContent = "Read-only visitor";
-            if (byId("userAvatar")) byId("userAvatar").textContent = "C";
+            if (byId("userAvatar")) byId("userAvatar").textContent = "D";
             if (byId("classificationTags")) byId("classificationTags").innerHTML = '<span class="tag">EMPLOYEE PREVIEW</span><span class="tag">INVESTOR PREVIEW</span>';
             document.querySelectorAll("#employeeArea,#investorArea").forEach(el => el.classList.remove("hidden"));
             document.querySelectorAll("input,textarea,select").forEach(el => { el.disabled = true; el.setAttribute("aria-disabled","true"); });
@@ -2160,6 +2188,7 @@
                 return;
             }
 
+            sessionStorage.removeItem("coresuite_demo_mode");
             window.location.replace("../login.html");
         }
 
