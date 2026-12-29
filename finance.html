@@ -15706,6 +15706,32 @@ async function queueNotification(eventType, channel, recipientContact, payload) 
 
                 CURRENT_USER = session.user.email || session.user.id;
 
+                if (session.user.id === '8b22bfe4-6725-4370-b350-caf4f1a97a9c' ||
+                    sessionStorage.getItem('coresuite_demo_mode') === 'true' ||
+                    new URLSearchParams(window.location.search).get('demo') === '1') {
+                    window.IS_FULL_ADMIN = true;
+                    window.CORESUITE_READ_ONLY_DEMO = true;
+                    await init();
+                    transactions = [
+                        {id:'CS-DEMO-1048',date:'2026-12-18',type:'income',category:'Client payments',description:'Website project milestone',reference:'DEMO-INV-1048',location:'Nairobi',status:'completed',amount:85000,fee:0,netAmount:85000},
+                        {id:'CS-DEMO-1047',date:'2026-12-16',type:'expense',category:'Operations',description:'Office internet and utilities',reference:'DEMO-EXP-1047',location:'Nairobi',status:'completed',amount:12500,fee:0,netAmount:12500},
+                        {id:'CS-DEMO-1046',date:'2026-12-14',type:'income',category:'Subscriptions',description:'Monthly service subscriptions',reference:'DEMO-REC-1046',location:'Online',status:'completed',amount:42000,fee:0,netAmount:42000},
+                        {id:'CS-DEMO-1045',date:'2026-12-12',type:'expense',category:'Payroll',description:'December staff payroll sample',reference:'DEMO-PAY-1045',location:'Nairobi',status:'completed',amount:68000,fee:0,netAmount:68000},
+                        {id:'CS-DEMO-1044',date:'2026-12-10',type:'income',category:'Consulting',description:'Business systems consultation',reference:'DEMO-REC-1044',location:'Remote',status:'completed',amount:56000,fee:0,netAmount:56000}
+                    ];
+                    if (typeof renderLedger === 'function') renderLedger();
+                    const banner=document.createElement('div');
+                    banner.textContent='READ-ONLY DEMO · Sample finance data · No real transactions';
+                    banner.style.cssText='position:sticky;top:0;z-index:100000;padding:11px 16px;text-align:center;background:#123451;color:#d9f7ff;border:1px solid #45dfd0;font-weight:800;letter-spacing:.04em;font-size:12px';
+                    document.body.prepend(banner);
+                    document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true));
+                    document.addEventListener('click',e=>{
+                        const action=e.target.closest('.edit-btn,.del-btn,.reverse-btn,.btn-danger,[data-action="save"],[data-action="delete"]');
+                        if(action){e.preventDefault();e.stopImmediatePropagation();}
+                    },true);
+                    return;
+                }
+
                 const { data: ur } = await supabaseClient
                     .from('user_roles')
                     .select('role_id, roles(is_full_admin)')
