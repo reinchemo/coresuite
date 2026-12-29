@@ -4567,17 +4567,19 @@ EMPLOYEE_PAYMENTS = (empRows || []).map(r => ({
         investorNumber: i.investorNumber || ''
     }));
     
-    // Use the exact unrounded value from the summary
-    const virtualEquity = Math.round(safeNum(summary.starlinkVirtualInvestment));
-    
-    list.push({
-        name: 'Company Virtual Reserve',
-        equity: virtualEquity,
-        color: '#c89a5b',
-        isStarlink: true,
-        rawEquity: safeNum(summary.starlinkVirtualInvestment),
-        status: 'active'
-    });
+    // The public CoreSuite demo uses only its three fictional sample investors.
+    // Do not show a reserve row or any legacy investor-derived data in demo mode.
+    if (!window.CORESUITE_READ_ONLY_DEMO) {
+        const virtualEquity = Math.round(safeNum(summary.starlinkVirtualInvestment));
+        list.push({
+            name: 'Company Virtual Reserve',
+            equity: virtualEquity,
+            color: '#c89a5b',
+            isStarlink: true,
+            rawEquity: safeNum(summary.starlinkVirtualInvestment),
+            status: 'active'
+        });
+    }
     
     // 🔥 THE FIX: Sort by equity descending so VIRTUAL is always in the correct position
     return list.sort((a, b) => b.equity - a.equity);
@@ -10168,6 +10170,16 @@ async function openNewTemplateModal() {
                     USER_PERMISSIONS = [];
                     window.CORESUITE_READ_ONLY_DEMO = true;
                     await init();
+                    // Replace any database-derived investor names/values with fictional demo-only records.
+                    investors = [
+                        { id: 901, name: 'Avery Holdings', investorNumber: 'CS-DEMO-901', equity: 185000, color: '#4fb6a8', status: 'active', phone: '', email: '' },
+                        { id: 902, name: 'BluePeak Capital', investorNumber: 'CS-DEMO-902', equity: 127500, color: '#7c9df2', status: 'active', phone: '', email: '' },
+                        { id: 903, name: 'Cedarstone Partners', investorNumber: 'CS-DEMO-903', equity: 86500, color: '#c89a5b', status: 'active', phone: '', email: '' }
+                    ];
+                    summary.starlinkVirtualInvestment = 0;
+                    dividends = [];
+                    investorTxns = [];
+                    if (typeof renderAll === 'function') renderAll(false);
                     const banner = document.createElement('div');
                     banner.textContent = 'READ-ONLY DEMO · Original Equity & Management interface · No records or changes';
                     banner.style.cssText = 'position:sticky;top:0;z-index:100000;padding:11px 16px;text-align:center;background:#123451;color:#d9f7ff;border:1px solid #45dfd0;font-weight:800;letter-spacing:.04em;font-size:12px';
