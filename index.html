@@ -3809,8 +3809,8 @@ body.equity-detail-open { overflow: hidden !important; }
         // ==================================================
         // CONFIG
         // ==================================================
-        const SUPABASE_URL = 'https://ujhasodlnduoozlmxdbv.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL';
+        const SUPABASE_URL = 'https://jsyiafgzxiybczruqzcc.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO';
         function ensureStarlinkSupabaseClient() {
             if (supabaseClient) return supabaseClient;
             const normalizedUrl = String(SUPABASE_URL || '').trim().replace(/\/+$/, '');
@@ -8544,18 +8544,18 @@ async function openSecurePdf(investorId) {
                     
                     // 5. Fire the processors to send immediately
                     if (smsQueued) {
-                        fetch('https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/process-notification-queue', {
-                            method: 'POST', headers: { 'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL', 'Content-Type': 'application/json' }, body: '{}'
+                        fetch('https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/process-notification-queue', {
+                            method: 'POST', headers: { 'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO', 'Content-Type': 'application/json' }, body: '{}'
                         });
                     }
                     if (waQueued) {
-                        fetch('https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/process-whatsapp-queue', {
-                            method: 'POST', headers: { 'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL', 'Content-Type': 'application/json' }, body: '{}'
+                        fetch('https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/process-whatsapp-queue', {
+                            method: 'POST', headers: { 'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO', 'Content-Type': 'application/json' }, body: '{}'
                         });
                     }
                     if (emailQueued) {
-                        fetch('https://ujhasodlnduoozlmxdbv.supabase.co/functions/v1/process-email-queue', {
-                            method: 'POST', headers: { 'Authorization': 'Bearer sb_publishable_DK0i6IuTFcE6_g1P6gG_-A_IkwguvIL', 'Content-Type': 'application/json' }, body: '{}'
+                        fetch('https://jsyiafgzxiybczruqzcc.supabase.co/functions/v1/process-email-queue', {
+                            method: 'POST', headers: { 'Authorization': 'Bearer sb_publishable_A_28h6WDcYlMs3M9NclafQ_yHksj5wO', 'Content-Type': 'application/json' }, body: '{}'
                         });
                     }
                 }
