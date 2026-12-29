@@ -541,7 +541,20 @@
         // CHECK PERSONAL PORTAL ACCESS
         // ==========================================
 
+        const CORESUITE_DEMO_USER_ID = "8b22bfe4-6725-4370-b350-caf4f1a97a9c";
+
         async function checkPersonalPortalAccess(userId) {
+
+            // The public demo uses one shared viewer membership for both destinations.
+            // It deliberately does not require a separate legacy personal_portal_accounts row.
+            if (userId === CORESUITE_DEMO_USER_ID) {
+                const membership = await checkManagementAccess(userId);
+                if (membership.role !== "viewer") {
+                    throw new Error("The shared demo account must remain read-only.");
+                }
+                sessionStorage.setItem("coresuite_demo_mode", "true");
+                return true;
+            }
 
             const result = await supabaseClient
                 .from("personal_portal_accounts")
@@ -686,10 +699,16 @@
 
                 if (destination === "management") {
 
-                    await checkManagementAccess(user.id);
+                    const membership = await checkManagementAccess(user.id);
+
+                    if (user.id === CORESUITE_DEMO_USER_ID && membership.role === "viewer") {
+                        sessionStorage.setItem("coresuite_demo_mode", "true");
+                        showSuccess("Read-only demo access verified. Opening management preview...");
+                        window.location.replace("management-demo.html");
+                        return;
+                    }
 
                     showSuccess("Management access verified. Opening dashboard...");
-
                     window.location.replace("management.html");
 
                     return;
@@ -703,6 +722,12 @@
                 if (destination === "portal") {
 
                     await checkPersonalPortalAccess(user.id);
+                    if (user.id === CORESUITE_DEMO_USER_ID) {
+                        sessionStorage.setItem("coresuite_demo_mode", "true");
+                        showSuccess("Read-only personal portal demo verified. Opening preview...");
+                        window.location.replace("portal/demo.html");
+                        return;
+                    }
                     if (employmentStatus) {
                         sessionStorage.setItem("coresuite_employment_status", employmentStatus);
                     } else {
@@ -750,8 +775,10 @@
         if (new URLSearchParams(window.location.search).get("demo") === "1") {
             emailInput.value = "demo@coresuite.app";
             passwordInput.value = "Explore-CoreSuite-2026!";
-            const managementChoice = document.querySelector('input[name="loginDestination"][value="management"]');
-            if (managementChoice) managementChoice.checked = true;
+            const requestedDestination = new URLSearchParams(window.location.search).get("destination");
+            const chosen = requestedDestination === "portal" ? "portal" : "management";
+            const destinationChoice = document.querySelector('input[name="loginDestination"][value="' + chosen + '"]');
+            if (destinationChoice) destinationChoice.checked = true;
             showSuccess("Demo account details are ready. Select Sign In to enter the sample workspace.");
         }
 
