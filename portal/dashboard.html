@@ -1661,6 +1661,40 @@
 
             try {
                 const doc = frame.contentDocument || frame.contentWindow.document;
+                const demoMode = sessionStorage.getItem("coresuite_demo_mode") === "true";
+                if (demoMode && doc && doc.body) {
+                    const file = new URL(frame.src).pathname.split("/").pop().replace(/\.html$/i, "");
+                    const title = portalPages[file] || (file === "investments" ? "My Investments" : "Personal Portal");
+                    const samples = {
+                        profile: ["Demo User", "CS-DEMO-001", "Active", "demo@coresuite.app"],
+                        attendance: ["22 Dec 2026", "Present", "08:45 AM", "05:10 PM"],
+                        earnings: ["December 2026", "Monthly earnings", "KSh 48,500", "Sample"],
+                        overtime: ["18 Dec 2026", "Weekend support", "3.0 hours", "Pending"],
+                        tasks: ["CS-TASK-204", "Website review", "In progress", "22 Dec 2026"],
+                        payments: ["PAY-DEMO-012", "Monthly payment", "KSh 48,500", "Paid"],
+                        payslips: ["December 2026", "Net pay", "KSh 48,500", "Available"],
+                        leave: ["LEAVE-DEMO-04", "Annual leave", "3 days", "Pending"],
+                        deductions: ["DED-DEMO-02", "Staff welfare", "KSh 1,500", "December"],
+                        investments: ["INV-DEMO-901", "Avery Holdings", "KSh 185,000", "Sample holding"],
+                        funding: ["FUND-DEMO-03", "Demo funding offer", "KSh 30,000", "Illustrative"],
+                        dividends: ["DIV-DEMO-02", "December distribution", "KSh 4,250", "Illustrative"],
+                        statements: ["STMT-DEMO-12", "December statement", "KSh 185,000", "Sample"],
+                        notifications: ["MSG-DEMO-08", "Your demo account is ready", "22 Dec 2026", "Read"],
+                        security: ["Demo access", "Read-only visitor", "Password changes disabled", "Protected"]
+                    };
+                    const row = samples[file] || ["DEMO-001", "Sample information", "—", "Read-only"];
+                    const headers = file === "profile" ? ["Name","Reference","Status","Email"] :
+                        file === "attendance" ? ["Date","Attendance","Check-in","Check-out"] :
+                        file === "earnings" || file === "payments" || file === "payslips" || file === "dividends" || file === "investments" || file === "funding" ? ["Reference","Description","Amount","Status"] :
+                        file === "tasks" ? ["Task ID","Task","Status","Due date"] :
+                        file === "overtime" ? ["Date","Description","Hours","Status"] :
+                        file === "leave" ? ["Reference","Type","Duration","Status"] :
+                        file === "deductions" ? ["Reference","Description","Amount","Period"] :
+                        file === "statements" ? ["Reference","Period","Balance","Type"] :
+                        file === "notifications" ? ["Reference","Message","Date","Status"] : ["Item","Details","Access","Status"];
+                    doc.body.innerHTML = '<main style="max-width:1100px;margin:24px auto;padding:24px;color:var(--text,#e8f2ff);font-family:inherit"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font-size:11px;letter-spacing:.14em;color:#63d9cf;font-weight:800">CORESUITE · DEMO PREVIEW</div><h1 style="margin:8px 0;font-size:clamp(24px,3vw,34px)">'+title+'</h1><p style="color:#9bb0c8">Welcome, Demo User. Explore this section using fictional sample information.</p></div><span style="padding:8px 12px;border:1px solid #45dfd0;border-radius:999px;color:#8ce9df;font-size:11px;font-weight:800">READ ONLY</span></div><section style="margin-top:24px;padding:20px;border:1px solid rgba(120,160,190,.25);border-radius:16px;background:rgba(15,35,55,.55)"><h2 style="font-size:17px;margin:0 0 14px">Sample '+title+' record</h2><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><thead><tr>'+headers.map(h=>'<th style="text-align:left;padding:12px;border-bottom:1px solid #34516a;color:#9bb0c8;font-size:11px;text-transform:uppercase">'+h+'</th>').join('')+'</tr></thead><tbody><tr>'+row.map(v=>'<td style="padding:15px 12px;border-bottom:1px solid rgba(120,160,190,.15)">'+v+'</td>').join('')+'</tr></tbody></table></div></section><p style="margin-top:18px;color:#8ea6bd;font-size:12px">All names, dates, references and amounts on this preview are fictional. Actions and record changes are disabled.</p></main>';
+                    return;
+                }
                 if (!doc || !doc.body) return;
 
                 const style = doc.createElement("style");
